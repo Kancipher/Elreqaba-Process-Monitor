@@ -13,8 +13,15 @@ test('process enumeration and signals act only on a disposable owned child', { t
   const data = await service.snapshot()
   assert.ok(data.processes.some(p => p.pid === child.pid))
   await service.action('pause', child.pid)
-  const state = await fs.readFile(`/proc/${child.pid}/status`, 'utf8')
-  assert.match(state, /^State:\s+T/m)
+  // A successful kill(2) queues the signal; the scheduler may not have stopped it yet.
+  let state = ''
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const status = await fs.readFile(`/proc/${child.pid}/status`, 'utf8')
+    state = status.match(/^State:\s+(\S)/m)?.[1] || ''
+    if (state === 'T') break
+    await new Promise(resolve => setTimeout(resolve, 25))
+  }
+  assert.equal(state, 'T', 'The disposable child should reach stopped state within one second')
   await service.action('resume', child.pid)
   await service.action('niceness', child.pid, 10)
   const closed = once(child, 'close')
