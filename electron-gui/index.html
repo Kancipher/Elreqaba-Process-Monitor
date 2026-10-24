@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html data-theme="light">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Process Monitor</title>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --chart-bg: #1e293b;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+            will-change: auto;
+        }
+
+        body {
+            background-color: var(--bg-secondary);
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .container {
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            background-color: var(--bg-primary);
+            padding: 20px 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title::before {
+            content: "⚡";
+            font-size: 28px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 20px;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--bg-tertiary);
+            transform: scale(1.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            background-color: var(--bg-primary);
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .tab:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .process-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background-color: var(--bg-primary);
+            border-radius: 16px;
+            overflow: visible;
+            position: relative;
+        }
+
+        .process-table th {
+            background-color: var(--bg-tertiary);
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .process-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .process-row {
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .process-row:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .process-row td {
+            position: relative;
+        }
+
+        .process-row.selected {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .process-row.selected td {
+            color: white;
+        }
+
+        .action-menu {
+            position: fixed;
+            background-color: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1000;
+            min-width: 200px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .action-menu.visible {
+            display: block;
+        }
+
+        .action-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .action-item::before {
+            font-size: 16px;
+        }
+
+        .action-item[data-action="kill"]::before {
+            content: "⚡";
+        }
+
+        .action-item[data-action="pause"]::before {
+            content: "⏸️";
+        }
+
+        .action-item[data-action="resume"]::before {
+            content: "▶️";
+        }
+
+        .action-item[data-action="priority"]::before {
+            content: "⚙️";
+        }
+
+        .action-item:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-color);
+        }
+
+        .button {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .button-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .button-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .button-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .button-secondary:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .group-container {
+            margin-bottom: 16px;
+            background-color: var(--bg-primary);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .group-container .process-table {
+            margin-top: 8px;
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .group-container .process-row:last-child td {
+            border-bottom: none;
+        }
+
+        .group-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .group-header:hover {
+            background-color: var(--bg-secondary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .group-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1em;
+        }
+
+        .group-stats {
+            margin-left: auto;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .priority-control {
+            display: none; /* Hide by default */
+            align-items: center;
+            gap: 4px;
+            background-color: var(--bg-secondary);
+            border-radius: 6px;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+        }
+
+        .priority-control.visible {
+            display: flex;
+        }
+
+        .priority-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .priority-button:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .priority-control input {
+            width: 40px;
+            text-align: center;
+            border: none;
+            background: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            padding: 2px;
+        }
+
+        .priority-control input::-webkit-inner-spin-button,
+        .priority-control input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .focus-mode {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .focus-mode .process-row {
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .focus-mode .process-row.focused {
+            opacity: 1;
+        }
+
+        .starter-app-warning {
+            background-color: #fef2f2;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: warningPopIn 0.3s ease-out;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @keyframes warningPopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.95) translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes warningPopOut {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.95) translateY(-10px);
+            }
+        }
+
+        .starter-app-warning.removing {
+            animation: warningPopOut 0.3s ease-out forwards;
+        }
+
+        #starterAppWarnings {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .graphs-container {
+            padding: 24px;
+            color: var(--text-secondary);
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-container {
+            padding: 24px;
+            background-color: var(--bg-primary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 300px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chart-container:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .track-container {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .track-container input[type="number"] {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .track-container .chart-row {
+            background-color: var(--bg-primary);
+        }
+
+        .track-container .chart-container {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .track-container .grouped-processes {
+            background-color: var(--bg-secondary);
+        }
+
+        .tracked-processes, .grouped-processes {
+            margin-top: 24px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .process-card {
+            padding: 10px;
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .group-card {
+            margin-bottom: 15px;
+            background-color: var(--bg-primary);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .group-card-content {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .group-card-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        input[type="number"] {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.2s;
+            width: 200px;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .remove-button {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .remove-button:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        /* Loading animation */
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        .memory-efficient {
+            content-visibility: auto;
+            contain: content;
+        }
+
+        .dropdown-menu {
+            position: fixed;
+            background: var(--bg-primary);
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            padding: 8px 0;
+            min-width: 160px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .dropdown-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        [data-theme="dark"] .dropdown-menu {
+            background: var(--bg-primary);
+            border-color: var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="dark"] .dropdown-item {
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .dropdown-item:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .actions-cell {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dropdown-container {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+
+        .action-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--text-secondary);
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            font-size: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-button:hover {
+            color: var(--accent-color);
+            background-color: var(--bg-tertiary);
+        }
+
+        .dropdown-item:not(:last-child) {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        @keyframes dropdownAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: dropdownAppear 0.2s ease;
+        }
+
+        .dropdown-menu[style*="display: block"] {
+            z-index: 1000;
+        }
+
+        .chart-container {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 10px;
+        }
+
+        .graphs-container {
+            background-color: var(--bg-primary);
+            padding: 24px;
+            border-radius: 16px;
+        }
+
+        [data-theme="dark"] .chart-container {
+            background-color: var(--bg-primary);
+        }
+
+        [data-theme="dark"] .graphs-container {
+            background-color: var(--bg-primary);
+        }
+
+        [data-theme="dark"] .chart-row {
+            background-color: var(--bg-primary);
+        }
+
+        .group-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border-radius: 6px;
+            background-color: var(--bg-secondary);
+            padding: 2px;
+        }
+
+        .group-icon-placeholder {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-secondary);
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(10px); }
+        }
+
+        .starter-app-warning button {
+            padding: 6px 12px;
+            font-size: 0.9em;
+        }
+
+        .starter-app-warning button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .grouped-mode thead {
+            display: none;
+        }
+
+        .warning-header {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .warning-details {
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 8px 0;
+            font-size: 0.9em;
+        }
+        
+        .warning-details p {
+            margin: 4px 0;
+        }
+        
+        .warning-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .dropdown-menu .priority-control {
+            display: none;
+            margin: 6px 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 2px 4px;
+            flex-direction: row;
+            gap: 2px;
+            font-size: 12px;
+        }
+        .dropdown-menu .priority-control.visible {
+            display: flex;
+        }
+        .dropdown-menu .priority-control button {
+            font-size: 12px;
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+        .dropdown-menu .priority-control input {
+            width: 32px;
+            font-size: 12px;
+            padding: 1px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <p style="padding:8px">Read-only by default. Process control requires ELREQABA_ALLOW_CONTROL=1 under your regular Linux account. Idle warnings are a heuristic; inspect before acting.</p>
+    <div class="container">
+        <div class="header">
+            <div class="title"> 🚨🐧 الرقابة العامة </div>
+            <div class="controls">
+                <button class="button button-secondary" id="groupButton">
+                    <span>📊</span> Group Processes
+                </button>
+                <button class="button button-secondary" id="focusModeButton">
+                    <span>🎯</span> Focus Mode
+                </button>
+                <button class="theme-toggle" id="themeToggle">🌙</button>
+                <button class="button button-secondary" id="pauseUpdate">
+                    <span class="icon">⏸️</span>
+                    <span>Pause Update</span>
+                </button>
+                <button class="button button-primary" id="refresh">
+                    <span class="icon">🔄</span>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="processes">Process Table</div>
+            <div class="tab" data-tab="graphs">Graphs</div>
+            <div class="tab" data-tab="track">Track Process</div>
+        </div>
+
+        <div class="tab-content active" id="processes">
+            <table class="process-table">
+                <thead>
+                    <tr>
+                        <th>PID</th>
+                        <th>Name</th>
+                        <th>CPU %</th>
+                        <th>Memory</th>
+                        <th>State</th>
+                        <th>Niceness</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="processList">
+                    <!-- Process rows will be inserted here -->
+                </tbody>
+            </table>
+            <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 16px;">
+                <div style="text-align: center; padding: 8px; background-color: var(--bg-primary); border-radius: 8px; box-shadow: var(--shadow-sm);">
+                    <button class="button button-secondary" data-command="ignore-all">
+                        <span>🚫</span> Ignore All Idles
+                    </button>
+                </div>
+                <div id="starterAppWarnings">
+                    <!-- Starter app warnings will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="graphs">
+            <div class="graphs-container">
+                <div class="chart-row">
+                    <div class="chart-container">
+                        <h2>Memory Usage History</h2>
+                        <canvas id="memoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h2>CPU Utilization</h2>
+                        <canvas id="cpuChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="track">
+            <div class="track-container">
+                <div style="margin-bottom: 20px;">
+                    <input type="number" id="trackPid" placeholder="Enter PID to track">
+                    <button class="button button-primary" id="addTrack">Track Process</button>
+                </div>
+                <div class="tracked-processes">
+                    <h3 style="color: var(--text-primary);">Tracked Processes</h3>
+                    <div id="trackedList"></div>
+                </div>
+                <div class="grouped-processes">
+                    <h3 style="color: var(--text-primary);">Grouped Processes</h3>
+                    <div id="groupedList"></div>
+                </div>
+                <div class="chart-row">
+                    <div class="chart-container">
+                        <canvas id="trackMemoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trackCpuChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="nicenessModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.4); z-index:2000; align-items:center; justify-content:center;">
+        <div style="background:#fff; color:#222; padding:32px 24px; border-radius:12px; min-width:300px; box-shadow:0 4px 32px rgba(0,0,0,0.2); text-align:center;">
+            <h3>Change Niceness</h3>
+            <input id="nicenessInput" type="number" min="-20" max="19" style="margin:16px 0; padding:8px; width:80px; font-size:1.2em;" />
+            <div>
+                <button id="nicenessOk" class="button button-primary">OK</button>
+                <button id="nicenessCancel" class="button button-secondary">Cancel</button>
+            </div>
+            <div id="nicenessError" style="color:#b91c1c; margin-top:8px; font-size:0.95em;"></div>
+        </div>
+    </div>
+
+    <script src="node_modules/chart.js/dist/chart.umd.js"></script>
+    <script src="node_modules/dompurify/dist/purify.min.js"></script>
+    <script src="renderer.js"></script>
+</body>
+</html>

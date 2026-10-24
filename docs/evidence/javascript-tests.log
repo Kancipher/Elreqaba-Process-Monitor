@@ -1,0 +1,23 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> elreqaba-lpm@1.0.0 test
+> node --test
+
+﹣ process enumeration and signals act only on a disposable owned child (1.304616ms) # Requires a regular Linux user; root control is deliberately disabled
+✔ malicious process names render as text without executable markup (224.968483ms)
+✔ tracking and grouped rows preserve safe delegated controls (60.441559ms)
+✔ priority modal validates whole integer input and supports a group (67.082899ms)
+✔ PID validation rejects group IDs, coercion, shell input and wrapping (1.700055ms)
+✔ proc parser handles spaces and nested closing parentheses (0.99657ms)
+✔ actions use validated signals and argv without a shell (1.47889ms)
+✔ read-only, root, changed credentials, ownership and PID reuse fail closed (3.795689ms)
+✔ snapshot converts RSS KiB to bytes and keeps process names as data (16.556548ms)
+✔ CPU sampling uses elapsed time and CLK_TCK rather than percentage guesses (1.624761ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 887.986398
