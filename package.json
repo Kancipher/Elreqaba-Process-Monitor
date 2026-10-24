@@ -1,0 +1,11 @@
+{
+  "name": "elreqaba-process-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Linux process monitor: Rust CLI/TUI and Electron desktop UI",
+  "scripts": {
+    "start": "npm --prefix electron-gui start",
+    "test": "npm --prefix electron-gui test",
+    "test:rust": "cargo test --locked --manifest-path src-tauri/Cargo.toml"
+  }
+}
