@@ -1,0 +1,5 @@
+Enter command (or type 'exit' to quit): Invalid PID
+Enter command (or type 'exit' to quit): Failed to pause process with PID 0
+Enter command (or type 'exit' to quit): Failed to resume process with PID 4294967295
+Enter command (or type 'exit' to quit): Invalid niceness
+Enter command (or type 'exit' to quit): Exiting...

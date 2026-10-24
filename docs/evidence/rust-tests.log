@@ -1,0 +1,23 @@
+   Compiling procmanager v0.1.0 (/workspace/scratch/c06715322dea/pair2/Elreqaba-Process-Monitor/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/lib.rs (pair2/Elreqaba-Process-Monitor/src-tauri/target/debug/deps/procmanager_lib-6d4bbd5a08904efa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (pair2/Elreqaba-Process-Monitor/src-tauri/target/debug/deps/procmanager-50d3200690fb54fc)
+
+running 3 tests
+test safety::tests::csv_quotes_names_and_neutralizes_formulas ... ok
+test safety::tests::proc_stat_handles_spaces_and_parentheses_in_names ... ok
+test safety::tests::reject_process_groups_wrapping_and_protected_pids ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests procmanager_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
