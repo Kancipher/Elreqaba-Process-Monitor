@@ -24,7 +24,7 @@ jobs:
         working-directory: electron-gui
       - run: node --check main.js && node --check preload.js && node --check renderer.js
         working-directory: electron-gui
-      - run: rustup update stable --profile minimal
+      - run: rustup toolchain install stable --profile minimal
       - run: cargo test --locked && cargo build --locked
         working-directory: src-tauri
       - run: printf 'track_process invalid output.csv 1\npause 0\nexit\n' | target/debug/procmanager
