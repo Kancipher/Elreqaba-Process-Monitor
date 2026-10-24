@@ -1,0 +1,232 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 2958,
+    "sha256": "f7ca73f26f0e7c5a97a9bd0d0e27fa604840b14503bd9d39d7f2a42255154094"
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 136,
+    "sha256": "580043ddf248f5a1383d34b078e557066c30df20f7154bdd391d5f7c3259ebc4"
+  },
+  {
+    "path": "package-lock.json",
+    "bytes": 35689,
+    "sha256": "f9c7ce1416e9c65c24b1c8f0688b57adcb12c3e0796d73b7eed432492a6c3c18"
+  },
+  {
+    "path": "Elreqaba_ A linux Process Manager Report.pdf",
+    "bytes": 3193110,
+    "sha256": "ec439ace362f8d90164a1ed30740296972652c8835d3b6340bd544906454c5af"
+  },
+  {
+    "path": "package.json",
+    "bytes": 679,
+    "sha256": "d06a301a12760c5e119b64beb2e2bde9c789431b43d2b52c164b8d21fe448be0"
+  },
+  {
+    "path": "test/cpuDrainer.c",
+    "bytes": 609,
+    "sha256": "48258fa2824d1d870baf737f1256c9f04bde364ffc199350f0ce74d265dc54bf"
+  },
+  {
+    "path": "src-tauri/.gitignore",
+    "bytes": 166,
+    "sha256": "88707cda7ba4226eda3ffa91d8284f1a0d12b827f06fb9bc48425cc0d4af04af"
+  },
+  {
+    "path": "src-tauri/launch-gui.sh",
+    "bytes": 53,
+    "sha256": "46c9678201f2c4987264b606f99f943a943106c2984f6e6b9fda5159ae00bca2"
+  },
+  {
+    "path": "src-tauri/put.csv",
+    "bytes": 2070,
+    "sha256": "20ebab83213ad57f3c95f54a4cc1381af51a739fc18cdaec0f12f76c5728e8f9"
+  },
+  {
+    "path": "src-tauri/build.rs",
+    "bytes": 39,
+    "sha256": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f"
+  },
+  {
+    "path": "src-tauri/tauri.conf.json",
+    "bytes": 607,
+    "sha256": "693d38d2f754631fd3aa5e4662d80c89486ce6f5f195825d7b0c312acc7a75e5"
+  },
+  {
+    "path": "src-tauri/Cargo.toml",
+    "bytes": 1030,
+    "sha256": "0c5827f54c6198bf54e7effaecff4648fa5d041fbb0920b0034be45d5d2fc40c"
+  },
+  {
+    "path": "electron-gui/package-lock.json",
+    "bytes": 138443,
+    "sha256": "1bc2b8dbed7e465d7f5f9822a5221bbf73af9b6ec935591fe9921b3849ef5556"
+  },
+  {
+    "path": "electron-gui/index.html",
+    "bytes": 118987,
+    "sha256": "b2e766e3b1650eff7f3f6d6fc385ac1c67e3b77569e0b52c12207778f496ff1e"
+  },
+  {
+    "path": "electron-gui/package.json",
+    "bytes": 814,
+    "sha256": "d73a7d47103a972d7b11a604ef91fadf120f1e474b8f77b43ad5b65f5fe788a9"
+  },
+  {
+    "path": "electron-gui/main.js",
+    "bytes": 15401,
+    "sha256": "3645b69abc05eab40e92e908bf178479128aff18a53b5436d77f76da15192507"
+  },
+  {
+    "path": "src/index.html",
+    "bytes": 1110,
+    "sha256": "f5d0375cf7d38b5221a0d7f8a50b8657f09e543bde6a3cd938ef8c5961036d59"
+  },
+  {
+    "path": "src/main.js",
+    "bytes": 551,
+    "sha256": "3aab7ecfbd72220c97eb3989be25903fa3f1fa6d84a9c5ee0f23166d79377c93"
+  },
+  {
+    "path": "src/styles.css",
+    "bytes": 1679,
+    "sha256": "9f0fb12fdf51d9a8b3f61e73e3408b61b52fde21a48ab5793db9722cc9002a1a"
+  },
+  {
+    "path": "src-tauri/capabilities/default.json",
+    "bytes": 220,
+    "sha256": "50e6561a0c5480e8f19379bb0f745c4ac48b8114a7127e614ecec24640cd74c0"
+  },
+  {
+    "path": "src-tauri/icons/Square89x89Logo.png",
+    "bytes": 2468,
+    "sha256": "12aed0e7ee06cb631427dc9da72c0c7ecf03857fbc4884d0c31f78314feb6c7f"
+  },
+  {
+    "path": "src-tauri/icons/Square284x284Logo.png",
+    "bytes": 7737,
+    "sha256": "ea0b7c5d4b1d1ab9c91d2f7c9b069c8dfbf4557b0649a5777d47332cde610262"
+  },
+  {
+    "path": "src-tauri/icons/Square310x310Logo.png",
+    "bytes": 8591,
+    "sha256": "9733a89c539115de3c49bd06720bfc99639d9a918f5df48a810e267cf3554119"
+  },
+  {
+    "path": "src-tauri/icons/Square44x44Logo.png",
+    "bytes": 1299,
+    "sha256": "10be9840e58fb018eb9029601d42008e16c0c9cfa66b8f9467fee94f600160d4"
+  },
+  {
+    "path": "src-tauri/icons/StoreLogo.png",
+    "bytes": 1523,
+    "sha256": "91a54024dd47230991546088f2e75d3e3199b3ccc9fe40f3f6b7d3bf1cbf7776"
+  },
+  {
+    "path": "src-tauri/icons/128x128@2x.png",
+    "bytes": 7012,
+    "sha256": "6c7660390d65217fe8de0892862254f47aee77e0af7096c75b8bfe168c5403f7"
+  },
+  {
+    "path": "src-tauri/icons/Square142x142Logo.png",
+    "bytes": 3858,
+    "sha256": "fec1e2080ca73cd4c4a123b23b1cd364059a8a8efeba3076e21dfefed390693b"
+  },
+  {
+    "path": "src-tauri/icons/icon.icns",
+    "bytes": 98451,
+    "sha256": "3dc10493b7de48a61de58f768f8a5708d3a44a068c148cedf0502b9b9b71ba5d"
+  },
+  {
+    "path": "src-tauri/icons/icon.ico",
+    "bytes": 86642,
+    "sha256": "392206b573a809997f3ff16fe68f456a52e931c372107eade9572b329bbe3321"
+  },
+  {
+    "path": "src-tauri/icons/Square71x71Logo.png",
+    "bytes": 2011,
+    "sha256": "2937fc83324cd9a1fddcfefd5927c791af31996a6840bfb3e2f1d578ad4129de"
+  },
+  {
+    "path": "src-tauri/icons/128x128.png",
+    "bytes": 3512,
+    "sha256": "19b4fec485db7df51a691fcce72a3dd6f983e754fc4262da7154e4a4c688f69e"
+  },
+  {
+    "path": "src-tauri/icons/icon.png",
+    "bytes": 14183,
+    "sha256": "273cd669e07c455ad1c7c095890a37984652157cee73128a867300067dfb80e7"
+  },
+  {
+    "path": "src-tauri/icons/Square150x150Logo.png",
+    "bytes": 3966,
+    "sha256": "65fb570cb0e61ffce02ad67784cb200a0bf058400300980a46fa0d0c8f43a77a"
+  },
+  {
+    "path": "src-tauri/icons/32x32.png",
+    "bytes": 974,
+    "sha256": "1c6782dc65c8111c12cbc1882a0fea5e71ab8e51b18da2ce9580f5c88860ed02"
+  },
+  {
+    "path": "src-tauri/icons/Square30x30Logo.png",
+    "bytes": 903,
+    "sha256": "cc72279c41b4ed343e8db7e7541ceef7b6b23edaa83d4e7338421dfcb8d63c33"
+  },
+  {
+    "path": "src-tauri/icons/Square107x107Logo.png",
+    "bytes": 2863,
+    "sha256": "54f7a0f58c96a4b023c1edc4b53fc443e27dace50e345f6936fa29bc20f785ca"
+  },
+  {
+    "path": "src-tauri/src/lib.rs",
+    "bytes": 490,
+    "sha256": "7aeca7a49daacfabd88bf754e198cb79dceaed067652c37c3daafbb5a5d0054a"
+  },
+  {
+    "path": "src-tauri/src/TUI.rs",
+    "bytes": 39929,
+    "sha256": "9798ccc0246e29f46c1bbaf0ae54f1db43d83d193fe04742cdc07718f106dba4"
+  },
+  {
+    "path": "src-tauri/src/main.rs",
+    "bytes": 18758,
+    "sha256": "ac5664446c451c13f494a30e8fa4172b2e933393b0239baea22f88b5e1f6a695"
+  },
+  {
+    "path": "electron-gui/assets/app-icon.png",
+    "bytes": 782929,
+    "sha256": "0d0b7bfe95ad00a81acccc515d79ae60649e840ecc950f7a3556ab62ef54dc59"
+  },
+  {
+    "path": "electron-gui/assets/highres_icon.png",
+    "bytes": 123975,
+    "sha256": "7867dd73b90790d025b0daa1e2aa292caaf7e01f39edc480d2d48f8f31697ccb"
+  },
+  {
+    "path": "electron-gui/assets/app-icon.ico",
+    "bytes": 782929,
+    "sha256": "0d0b7bfe95ad00a81acccc515d79ae60649e840ecc950f7a3556ab62ef54dc59"
+  },
+  {
+    "path": "electron-gui/assets/app-icon.icns",
+    "bytes": 782929,
+    "sha256": "0d0b7bfe95ad00a81acccc515d79ae60649e840ecc950f7a3556ab62ef54dc59"
+  },
+  {
+    "path": "electron-gui/assets/output.gif",
+    "bytes": 2312904,
+    "sha256": "9a504c997ef94b9282e862225225504284efafe6a076705252864d03fa04850a"
+  },
+  {
+    "path": "src/assets/tauri.svg",
+    "bytes": 2599,
+    "sha256": "e5d2738bbaa5543c4684001a558dc53165da9b636144827b28db1dcfacf81aa8"
+  },
+  {
+    "path": "src/assets/javascript.svg",
+    "bytes": 995,
+    "sha256": "8dac53799104214c30769aa44c25a16b3c8c86f7c6c6e46fb1996e63ab5d828e"
+  }
+]
