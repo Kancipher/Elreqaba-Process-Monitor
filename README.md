@@ -1,60 +1,68 @@
 # Elreqaba — Linux Process Monitor
 
-A team-developed process monitor with a Rust command-line interface, a Cursive terminal interface, and an Electron desktop interface. It makes process relationships and CPU/memory use visible, and supports explicitly enabled same-user process actions.
+Inspect Linux processes through Rust terminal interfaces and Electron charts, with explicitly enabled same-user process controls.
 
-The security review strengthens the boundary between untrusted process metadata, the graphical renderer, and operating-system actions. It also fixes incorrect memory units, unsafe PID handling, and several reproducibility problems. [Review findings](docs/REVIEW.md) distinguish original behavior from the changes in this copy.
+[Demo](docs/DEMO.md) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Tests](docs/TESTING.md)
 
-## What it demonstrates
+Elreqaba makes CPU and memory use, process state, and parent–child relationships easier to inspect. A Rust CLI and Cursive terminal UI provide direct inspection; an Electron desktop interface adds charts, grouping, and process tracking. The engineering challenge is to keep process metadata as data while exposing a narrow, validated boundary for operating-system actions.
 
-- Linux process inspection: PID/PPID relationships, process state, RSS memory, CPU samples, niceness, filtering and process trees.
-- Rust CLI/TUI with `sysinfo`, Cursive, and explicit signal handling.
-- Electron charts, process grouping, tracking, and heuristic idle warnings.
-- Local security engineering: isolated renderer, restricted IPC, validated PID/UID checks, no shell interpolation, and no automatic privilege escalation.
-- Regression tests and CI for the code paths that can be exercised without a desktop session.
+## Key features
 
-This is a local monitoring utility. It does not implement malware detection, endpoint isolation, durable incident telemetry, or a validated threat-hunting engine. Idle warnings are advisory CPU heuristics; low CPU use does not establish that a process has failed.
+- **Three interfaces:** command-line snapshots and CSV exports, a sortable/filterable terminal table with a process tree, and an Electron dashboard.
+- **Linux resource sampling:** per-process CPU deltas, resident memory, state, niceness, and PID/PPID relationships.
+- **Guarded process actions:** opt-in termination, pause/resume, and priority changes restricted to the current user; root control is rejected.
+- **Restricted desktop boundary:** sandboxed, context-isolated renderer, allowlisted preload IPC, sender checks, local scripts, and escaped/sanitized metadata.
+- **Regression coverage:** malformed PID/niceness input, process identity changes, metadata injection, CSV escaping, and CPU/RSS calculations.
+
+## Demonstration
+
+A fresh read-only run of the existing Node process service produced:
+
+```text
+Live Linux snapshot: OK
+Process records: 18
+RSS values are non-negative bytes: true
+Start identities are decimal ticks: true
+Telemetry contains only process names, not argv: true
+First-sample process CPU is zero: true
+Default action guard: Read-only mode: explicitly enable ELREQABA_ALLOW_CONTROL=1
+No process signal was sent.
+```
+
+Captured **30 October 2026**; the count is specific to that run. [Reproduce this demo](docs/DEMO.md) or view the original [team GUI recording](electron-gui/assets/output.gif). The recording is historical; an interactive Electron session of the revised build has not been verified here.
+
+## Tech stack
+
+| Technology | Role |
+| --- | --- |
+| Rust, `sysinfo`, Cursive | CLI/TUI, process inspection, filtering, and shared action guards |
+| Node.js, Electron | Independent `/proc` sampler, desktop lifecycle, and privileged IPC handlers |
+| Chart.js, DOMPurify | Local charts and sanitization of renderer markup |
+| Node test runner, JSDOM, Cargo tests | Service, renderer, parser, and safety regression tests |
+| GitHub Actions | Linux dependency checks, tests, syntax checks, and Rust builds |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    U["User"] --> R["Rust CLI and Cursive TUI"]
-    U --> E["Electron renderer: charts and controls"]
-    E --> P["Restricted preload bridge"]
+    R["Rust CLI and Cursive TUI"] --> L["Linux process data and signals"]
+    E["Electron renderer"] --> P["Restricted preload bridge"]
     P --> M["Electron main and process service"]
-    R --> L["Linux process data and signals"]
     M --> L
+    M -->|"Snapshot events"| E
 ```
 
-The Rust program and Electron application independently inspect Linux processes. The CLI's `gui` command starts Electron; there is no Rust-to-Electron telemetry API. The retained Tauri starter files are a historical scaffold and are not required for the reviewed CLI/TUI or Electron GUI.
+Rust and Electron inspect processes independently. The CLI's `gui` command launches Electron; it does not stream Rust telemetry to it. [Component map and sampling decisions](docs/ARCHITECTURE.md).
 
-The Electron service reads `/proc` in bounded batches. CPU percentages use deltas between samples and the system's `CLK_TCK`; a first sample is zero. A process can exceed 100% when it uses multiple cores. Memory is RSS in bytes, formatted by the UI. Full command-line arguments are deliberately omitted from GUI telemetry because they can contain credentials. The CLI's explicit `get_process_command` command can still display arguments locally.
+## Quick start
 
-## Requirements and setup
-
-The reviewed target is **Linux**, with `/proc`, `getconf`, `renice`, a current stable Rust toolchain, and Node.js **22.12 or newer** (CI uses Node 24). A normal graphical Linux session is required for Electron. Windows/macOS packaging fields remain from the original project; those targets have not been validated.
+Use **Linux**, a stable Rust toolchain, and a regular user account. From the repository root:
 
 ```bash
-# Rust CLI/TUI; does not require GTK or WebKit for the default build
-cd src-tauri
-cargo build --locked
-cargo run --locked
+cargo run --locked --manifest-path src-tauri/Cargo.toml
 ```
 
-Inside the interactive CLI:
-
-```text
-ptable
-ptable sample.csv
-track_process 12345 sample.csv 10
-tui
-gui
-exit
-```
-
-Replace `12345` with a disposable process that you own. CSV process names are quoted and spreadsheet-formula prefixes are neutralized. `ptable` exports memory in MiB; tracking logs memory in bytes. Files can contain private process names; keep them out of public commits.
-
-Install the GUI separately, from the repository root, before using `gui`:
+At the prompt, try `get_os`, `ptable`, then `exit`. For the desktop interface, use Node.js **22.12+** and a graphical Linux session:
 
 ```bash
 cd electron-gui
@@ -62,69 +70,29 @@ npm ci
 npm start
 ```
 
-`npm ci` downloads Electron's official runtime. The repository no longer points at a third-party Electron mirror. `src-tauri/launch-gui.sh` launches the existing installation from a path independent of your current working directory; it does not install packages automatically.
+Process control is disabled by default. [Setup and explicit action opt-in](docs/SETUP.md) · [CLI commands and TUI keys](docs/USAGE.md).
 
-## Process actions and security boundary
+## Security and limitations
 
-Actions are **read-only by default**. To enable actions, launch the desired interface explicitly from a regular Linux account:
+The OS remains the final authorization boundary. Actions validate PID/ownership and never retry with `sudo`. GUI start identities and TUI signal snapshots reduce stale-PID mistakes, but check-to-use races remain; CLI actions do not bind to a displayed start identity. This is not an atomic `pidfd` design.
 
-```bash
-ELREQABA_ALLOW_CONTROL=1 cargo run --locked --manifest-path src-tauri/Cargo.toml
-# Or, from electron-gui:
-ELREQABA_ALLOW_CONTROL=1 npm start
-```
+Idle warnings are CPU heuristics, not validated failure or malware detection. The project does not provide EDR, endpoint isolation, durable incident telemetry, or production remediation. Linux is the reviewed target; packaged installers and Windows/macOS behavior remain unverified. [Threat model](docs/SECURITY.md).
 
-Root and changed-credential sessions cannot control processes. Actions reject PID 0, PID 1, self, out-of-range values, and processes whose real/effective/saved/filesystem UIDs differ from the current user. Permission failures remain failures; the program does not retry with `sudo`.
+## Testing and documentation
 
-Termination sends **SIGTERM**. Pause/resume use SIGSTOP/SIGCONT; niceness accepts integers from -20 to 19, subject to the kernel's permissions. Reducing an existing nice value normally requires privileges and can fail. Termination is not proof that a process has exited; some programs handle or ignore SIGTERM.
+On **30 October 2026**, the existing JavaScript suite passed **9 tests**, with **1 real-signal integration test skipped** under root. Syntax checks passed and npm audit returned zero known findings for the unchanged lockfile. These are bounded checks, not proof of security. Rust was not rerun locally in this presentation pass; [earlier validation](docs/VALIDATION.md) records its executed results.
 
-The GUI compares the displayed process start identity before acting. The TUI checks its selected start-time snapshot for signals. These checks reduce stale-PID errors but are not an atomic `pidfd` guarantee. Do not use this utility to automate production remediation.
-
-The Electron renderer has Node integration disabled, context isolation and sandboxing enabled, a local-only content security policy, local Chart.js/DOMPurify dependencies, escaped metadata, and delegated event listeners. The main process validates IPC senders and independently validates action parameters. [Threat model and remaining risks](docs/SECURITY.md).
-
-## CLI commands
-
-| Command | Behavior |
+| Guide | Contents |
 | --- | --- |
-| `get_os` | Print the host OS |
-| `ptable [path.csv]` | Show a snapshot or export it |
-| `log <pid>` | Wait for the first observed state change or disappearance; not a continuous audit log |
-| `track_process <pid> <path.csv> <seconds>` | Sample CPU and memory for a bounded requested duration |
-| `get_process_command <pid>` | Explicit local command-line inspection |
-| `kill <pid>`, `pause <pid>`, `resume <pid>` | Guarded signals when control is enabled |
-| `change_nice <pid> <-20..19>` | Guarded priority change |
-| `restart_if_failed <pid>` | **One-time manual check**, using a same-user startup snapshot; not a background supervisor |
-| `tui`, `gui`, `exit` | Launch an interface or exit |
+| [Setup](docs/SETUP.md) | Requirements, interface launch paths, and control opt-in |
+| [Usage](docs/USAGE.md) | Commands, keys, CSV units, and restart semantics |
+| [Architecture](docs/ARCHITECTURE.md) | Components, sampling, trust boundaries, and tradeoffs |
+| [Demo](docs/DEMO.md) | Reproducible live service output and historical assets |
+| [Testing](docs/TESTING.md) | Test commands, dated results, CI, and coverage limits |
+| [Technical review](docs/REVIEW.md) | Original defects, prior engineering changes, and future work |
 
-Restart preserves executable/argument boundaries and the captured working directory, but does not reconstruct the original environment, privileges, open descriptors, terminal, or service configuration. Use a real service manager for supervision.
+## Team and provenance
 
-TUI controls: `q` quit, `u` pause display updates, `s` system information, `t` tree, `f` filter/clear, `k` terminate, `p` pause, `r` resume, `n` niceness, `h` help.
+The original report credits **Aly Elaswad, Ismail Sabry, and Omar Ganna**. This standalone review copy preserves the [original report](docs/original-report.pdf) and attribution to [Kancipher/Elreqaba-LPM](https://github.com/Kancipher/Elreqaba-LPM) and upstream [alyelaswad/Elreqaba-LPM](https://github.com/alyelaswad/Elreqaba-LPM). [Source provenance and licensing](docs/PROVENANCE.md) explain the archive origin and why no new license is assigned.
 
-## Tests and evidence
-
-```bash
-npm ci --ignore-scripts --prefix electron-gui
-npm test --prefix electron-gui
-npm audit --prefix electron-gui --audit-level=high
-cargo test --locked --manifest-path src-tauri/Cargo.toml
-cargo build --locked --manifest-path src-tauri/Cargo.toml
-```
-
-Locally executed: **9 JavaScript tests passed**, one real-signal integration test was skipped because this environment runs as root, and **3 Rust tests passed**. Rust builds, malformed-input/EOF CLI checks, and a live read-only `/proc` sample also passed. The integration test only controls a child it creates and runs under a regular Linux user in CI. Updated Electron dependencies reported **zero npm audit findings** at review time. An audit is not a proof of security. [Full validation record](docs/VALIDATION.md).
-
-The original [GUI recording](electron-gui/assets/output.gif) and [project report](docs/original-report.pdf) show historical team work. They are not screenshots or validation of this revised build. An interactive Electron desktop session has not been verified in this environment.
-
-## Layout and design tradeoffs
-
-- `src-tauri/src/main.rs`, `TUI.rs`, `safety.rs`: CLI, TUI, and shared guards/CSV handling.
-- `electron-gui/`: privileged main process, preload boundary, process service, renderer, and tests.
-- `src/`, Tauri config/icons: retained starter scaffold; optional `desktop-template` feature is not a supported launch path.
-- `docs/`: findings, validation, threat model, source inventory, and attribution.
-
-The review keeps the three original interfaces rather than replacing the project with a new application. The CLI and Electron remain separate implementations, so semantic drift is a remaining maintenance cost. Further priorities are atomic Linux process handles, stronger GUI lifecycle tests, persistent opt-in audit events, and measured detector evaluation rather than adding unverified security features.
-
-## Attribution and development
-
-Original report: **Aly Elaswad, Ismail Sabry, and Omar Ganna**. Source fork: [Kancipher/Elreqaba-LPM](https://github.com/Kancipher/Elreqaba-LPM), upstream [alyelaswad/Elreqaba-LPM](https://github.com/alyelaswad/Elreqaba-LPM). [Provenance and licensing](docs/PROVENANCE.md) explain this standalone copy and why no new license was assigned.
-
-Use an improvement branch and a pull request. Test controls only against disposable owned child processes, avoid exporting real command lines, and update the validation record when behavior changes. Security reports should describe the affected path and a synthetic reproduction without including credentials.
+Develop on branches and submit pull requests. Keep private process tables and command lines out of commits; exercise actions only against disposable owned children.
