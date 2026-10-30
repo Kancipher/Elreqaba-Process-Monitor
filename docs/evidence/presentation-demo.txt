@@ -1,0 +1,8 @@
+Live Linux snapshot: OK
+Process records: 18
+RSS values are non-negative bytes: true
+Start identities are decimal ticks: true
+Telemetry contains only process names, not argv: true
+First-sample process CPU is zero: true
+Default action guard: Read-only mode: explicitly enable ELREQABA_ALLOW_CONTROL=1
+No process signal was sent.
